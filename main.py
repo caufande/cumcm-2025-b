@@ -102,6 +102,12 @@ class Points:
                    [1] <= 0 and not check_in(p[1]), z)
         return map(lambda p: (p[0][0][0] + p[0][1][0]) / 2, a)
 
+    def filter(self, fn):
+        """过滤"""
+        (z1, z2) = tee(zip(self.x, self.y))
+        self.merge(Points(starmap(lambda _, p: p, filter(
+            lambda n: n[0], zip(starmap(fn, z1), z2)))))
+
 
 def read():
     """读数据"""
@@ -112,13 +118,18 @@ def read():
 
 
 def draw_zeros(p: Points, plt):
+    counter = 0
+    checking = [22, 10]
     for z in p.zeros(10):
-        plt.plot([z, z], [0, 100], '-', color='red', linewidth=0.05)
+        counter += 1
+        plt.plot([z, z], [0, 20], '-', color=('red' if counter in checking else 'blue'), linewidth=0.1)
+        print(counter, z)
     plt.savefig('./plot.svg')
 
 
 p = read()
 p.map(True, lambda v: 10000000 / v)
+p.filter(lambda x, y: y <= 20 and x <= 15000)
 p1 = p.copy()
 p.denoise(50)
 p.der()
