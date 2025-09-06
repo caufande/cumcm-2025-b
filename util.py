@@ -1,4 +1,5 @@
 from collections import deque
+from functools import reduce
 
 
 def window(seq, n=2):

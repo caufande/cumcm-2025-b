@@ -1,5 +1,10 @@
+from itertools import starmap
+from numpy import deg2rad, degrees, sin, sqrt
 import pandas as pd
 from Points import Points
+
+n1 = 2.55
+
 
 def read():
     """读数据"""
@@ -9,7 +14,7 @@ def read():
     return Points(x_axis, y_axis)
 
 
-def get_zeros(p: Points, d2: Points, plt=None):
+def get_zeros(p: Points, p_d2: Points, plt=None):
     counter = 0
     checking = list(range(10, 23))
     zeros = []
@@ -25,9 +30,23 @@ def get_zeros(p: Points, d2: Points, plt=None):
     return zeros
 
 
+def cp(i, l):
+    l1 = l[0]
+    return ((i) * l1) / (l1 - l[i]) + 0.5
+
+
+def t(i, l):
+    return (cp(i, l) - 0.5) * 0.001 * l[i] / sqrt(n1 ** 2 - sin(deg2rad(10)) ** 2)
+
+
 p = read()
 p.map(True, lambda v: 10000000 / v)
 p.filter(lambda x, y: y <= 20 and x <= 15000)
-p1 = p.copy()
+p_graph = p.copy()
 p.denoise(50)
 p.der()
+p_d2 = p.copy()
+p_d2.der()
+zeros = list(starmap(lambda _, y: y, get_zeros(p, p_d2, p_graph.draw())))
+for i in range(1, 23 - 10):
+    print(i, cp(i, zeros), t(i, zeros))
