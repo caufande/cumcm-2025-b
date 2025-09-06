@@ -1,4 +1,5 @@
 from functools import reduce
+from numpy import degrees, sin, sqrt
 import pandas as pd
 import matplotlib.pyplot as plt
 from itertools import count, starmap, tee
@@ -117,14 +118,20 @@ def read():
     return Points(x_axis, y_axis)
 
 
-def draw_zeros(p: Points, plt):
+def get_zeros(p: Points, d2: Points, plt=None):
     counter = 0
-    checking = [22, 10]
+    checking = list(range(10, 23))
+    zeros = []
     for z in p.zeros(10):
         counter += 1
-        plt.plot([z, z], [0, 20], '-', color=('red' if counter in checking else 'blue'), linewidth=0.1)
-        print(counter, z)
-    plt.savefig('./plot.svg')
+        if plt:
+            plt.plot([z, z], [0, 20], '-', color=(
+                ('blue'if counter % 2 else 'orange') if counter in checking else 'black'), linewidth=0.1)
+        if counter in checking:
+            zeros.append((counter % 2, z))
+    if plt:
+        plt.savefig('./plot.svg')
+    return zeros
 
 
 p = read()
