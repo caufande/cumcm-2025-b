@@ -1,6 +1,7 @@
+from functools import reduce
 import pandas as pd
 import matplotlib.pyplot as plt
-from itertools import starmap, tee
+from itertools import count, starmap, tee
 from collections import deque
 
 
@@ -13,6 +14,10 @@ def window(seq, n=2):
     for e in it:
         append(e)
         yield win
+
+
+def cached_window(seq, n=2):
+    return map(lambda l: tuple(l), window(seq))
 
 
 def average(li):
@@ -50,13 +55,13 @@ class Points:
         self.x = p.x
         self.y = p.y
 
-    def show(self):
-        """显示"""
+    def draw(self):
+        """显示，消耗掉自身"""
         plt.plot(list(self.x), list(self.y), '-', linewidth=0.1, label='acc')
-        plt.legend()
         plt.xlabel('time')
         plt.ylabel('number')
-        plt.savefig('./plot.svg')
+        plt.legend()
+        return plt
 
     def der(self):
         """求导"""
@@ -75,6 +80,28 @@ class Points:
                 map(lambda pl: Points(pl).average(),
                     window(zip(self.x, self.y), sample))))
 
+    def copy(self):
+        """复制自己"""
+        (x1, x2) = tee(self.x)
+        (y1, y2) = tee(self.y)
+        self.x = x1
+        self.y = y1
+        return Points(x2, y2)
+
+    def zeros(self, sample=3):
+        """求得零点，消耗掉自身"""
+        checked = set()
+
+        def check_in(n):
+            f = n in checked
+            for i in range(n - sample, n + sample + 1):
+                checked.add(i)
+            return f
+        z = zip(cached_window(zip(self.x, self.y)), count())
+        a = filter(lambda p: p[0][0][1] * p[0][1]
+                   [1] <= 0 and not check_in(p[1]), z)
+        return map(lambda p: (p[0][0][0] + p[0][1][0]) / 2, a)
+
 
 def read():
     """读数据"""
@@ -84,7 +111,15 @@ def read():
     return Points(x_axis, y_axis)
 
 
+def draw_zeros(p: Points, plt):
+    for z in p.zeros(10):
+        plt.plot([z, z], [0, 100], '-', color='red', linewidth=0.05)
+    plt.savefig('./plot.svg')
+
+
 p = read()
 p.map(True, lambda v: 10000000 / v)
-p.denoise()
-p.show()
+p1 = p.copy()
+p.denoise(50)
+p.der()
+draw_zeros(p, p1.draw())
