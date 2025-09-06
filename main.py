@@ -1,6 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
-from itertools import starmap
+from itertools import starmap, tee
 from collections import deque
 
 
@@ -16,22 +16,30 @@ def window(seq, n=2):
 
 class Points:
 
-    def __init__(self, x, y):
-        self.x = x
-        self.y = y
+    def __init__(self, x, y=None):
+        if y:
+            self.x = x
+            self.y = y
+        else:
+            (x, y) = tee(x)
+            self.x = starmap(lambda x, _: x, x)
+            self.y = starmap(lambda _, y: y, y)
 
     def map(self, is_x, fn):
         if is_x:
-            self.x = self.x.map(fn)
+            self.x = map(fn, self.x)
         else:
-            self.y = self.y.map(fn)
+            self.y = map(fn, self.y)
 
     def show(self):
-        plt.plot(self.x, self.y, '-', linewidth=0.1, label='acc')
+        plt.plot(list(self.x), list(self.y), '-', linewidth=0.1, label='acc')
         plt.legend()
         plt.xlabel('time')
         plt.ylabel('number')
         plt.savefig('./plot.svg')
+
+    def der(self):
+        self.x
 
 
 def read():
