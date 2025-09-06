@@ -5,6 +5,7 @@ from collections import deque
 
 
 def window(seq, n=2):
+    """滑动窗口"""
     it = iter(seq)
     win = deque((next(it, None) for _ in range(n)), maxlen=n)
     yield win
@@ -14,7 +15,13 @@ def window(seq, n=2):
         yield win
 
 
+def average(li):
+    """求列表 l 的平均数"""
+    return sum(li) / len(li)
+
+
 class Points:
+    """点集"""
 
     def __init__(self, x, y=None):
         if y is not None:
@@ -25,33 +32,50 @@ class Points:
             self.x = starmap(lambda x, _: x, x)
             self.y = starmap(lambda _, y: y, y)
 
-    # 变换
     def map(self, is_x, fn):
+        """变换"""
         if is_x:
             self.x = map(fn, self.x)
         else:
             self.y = map(fn, self.y)
 
-    # 显示
+    def average(self):
+        """点集平均点"""
+        return tuple(average(list(n)) for n in (self.x, self.y))
+
+    def merge(self, p):
+        """合并点集 p 到自身"""
+        self.x = p.x
+        self.y = p.y
+
     def show(self):
+        """显示"""
         plt.plot(list(self.x), list(self.y), '-', linewidth=0.1, label='acc')
         plt.legend()
         plt.xlabel('time')
         plt.ylabel('number')
         plt.savefig('./plot.svg')
 
-    # 求导
     def der(self):
-        p = Points(
-            starmap(
-                lambda p1, p2: ((p1[0] + p2[0]) / 2, (p2[1] - p1[1]) /
-                                (p2[0] - p1[0])), window(zip(self.x, self.y))))
-        self.x = p.x
-        self.y = p.y
+        """求导"""
+        self.merge(
+            Points(
+                starmap(
+                    lambda p1, p2: ((p1[0] + p2[0]) / 2, (p2[1] - p1[1]) /
+                                    (p2[0] - p1[0])),
+                    window(zip(self.x, self.y)))))
+
+    def denoise(self, sample=3):
+        """用 sample 个临近点来降噪"""
+
+        self.merge(
+            Points(
+                map(lambda pl: Points(pl).average(),
+                    window(zip(self.x, self.y), sample))))
 
 
-# 读数据
 def read():
+    """读数据"""
     a = pd.read_excel('附件/附件1.xlsx')
     x_axis = a['波数 (cm-1)']
     y_axis = a['反射率 (%)']
@@ -60,5 +84,5 @@ def read():
 
 p = read()
 p.map(True, lambda v: 10000000 / v)
-p.der()
+p.denoise()
 p.show()
