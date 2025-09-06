@@ -16,8 +16,10 @@ def window(seq, n=2):
 
 
 def average(li):
-    """求列表 l 的平均数"""
-    return sum(li) / len(li)
+    """求迭代器 l 的平均数"""
+    (sum, count) = reduce(lambda pre, now: (
+        pre[0] + now, pre[1] + 1), li, (0, 0))
+    return sum / count
 
 
 class Points:
@@ -40,8 +42,8 @@ class Points:
             self.y = map(fn, self.y)
 
     def average(self):
-        """点集平均点"""
-        return tuple(average(list(n)) for n in (self.x, self.y))
+        """点集平均点，消耗掉自身"""
+        return tuple(average(li) for li in (self.x, self.y))
 
     def merge(self, p):
         """合并点集 p 到自身"""
