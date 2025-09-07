@@ -24,8 +24,36 @@ files = [
 ]
 
 
+def photo_0():
+    return read(files[0]['name'])
+
+
+def photo_1():
+    return photo_0().map(True, lambda v: 10000000 / v)
+
+
+def photo_2():
+    return photo_1().filter(lambda x, y: y <= 20 and x <= 15000)
+
+
+def photo_3():
+    return photo_2().denoise(sample)
+
+
+def photo_4():
+    return photo_3().der().denoise(sample)
+
+
+def photo_5():
+    return photo_4().der().denoise(sample)
+
+
 Ext = List[Tuple[bool, Tuple[float, float]]]
 
+
+def gen_photo(photo):
+    photo.draw()
+    plt.savefig('./plot.svg')
 
 def read(name):
     """读数据"""
@@ -75,6 +103,4 @@ def run(file):
                                v).filter(lambda x, y: y <= 20 and x <= 15000).denoise(sample)
     return calc(p, file['deg'])
 
-
-(data1, data2) = (run(file) for file in files)
-graph(np.array(data1[1]),np.array(data2[1]))
+gen_photo(photo_5())

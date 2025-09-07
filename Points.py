@@ -39,8 +39,8 @@ class Points:
     def draw(self):
         """显示"""
         plt.plot(self.x, self.y, '-', linewidth=1, label='acc')
-        plt.xlabel('time')
-        plt.ylabel('number')
+        plt.xlabel('wavelength')
+        plt.ylabel('reflectance')
         plt.legend()
         return plt
 
