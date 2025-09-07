@@ -2,8 +2,12 @@ from collections import deque
 from functools import reduce
 from typing import Deque, Iterable, Tuple, TypeVar
 
+from numpy import mean, sqrt, std
+
 
 T = TypeVar('T')
+
+
 def window(seq: Iterable[T], n=2) -> Iterable[Deque[T]]:
     """滑动窗口"""
     it = iter(seq)
@@ -30,3 +34,13 @@ def average(li: Iterable[float]) -> float:
 def half_round(n: float) -> float:
     """半整数约分"""
     return round(n + 0.5) - 0.5
+
+
+def get_cv(data):
+    """变异系数"""
+    return std(data, ddof=1) / mean(data)
+
+
+def get_se(data):
+    """标准误差"""
+    return std(data, ddof=1) / sqrt(len(data))

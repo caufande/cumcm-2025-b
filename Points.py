@@ -22,7 +22,8 @@ class Points:
             (x, y) = tee(x)
             self.x = list(starmap(lambda x, _: x, x))
             self.y = list(starmap(lambda _, y: y, y))
-        self.interp = interp1d(self.x, self.y, kind='quadratic', fill_value='extrapolate')
+        self.interp = interp1d(
+            self.x, self.y, kind='quadratic', fill_value='extrapolate')
 
     def map(self, is_x, fn):
         """变换"""
@@ -37,7 +38,7 @@ class Points:
 
     def draw(self):
         """显示"""
-        plt.plot(self.x, self.y, '-', linewidth=0.1, label='acc')
+        plt.plot(self.x, self.y, '-', linewidth=1, label='acc')
         plt.xlabel('time')
         plt.ylabel('number')
         plt.legend()
@@ -57,13 +58,13 @@ class Points:
             map(lambda pl: Points(pl).average(),
                 window(zip(self.x, self.y), sample)))
 
-    def zeros(self, sample=3):
+    def zeros(self, area=3):
         """求得零点"""
         checked = set()
 
         def check_in(n):
             f = n in checked
-            for i in range(n - sample, n + sample + 1):
+            for i in range(n - area, n + area + 1):
                 checked.add(i)
             return f
 
@@ -73,11 +74,11 @@ class Points:
             lambda p: (p[0][0][0] + p[0][1][0]) / 2,
             filter(lambda p: p[0][0][1] * p[0][1][1] <= 0 and not check_in(p[1]), pairs))
 
-    def ext_ps(self, sample=3) -> Iterable[Tuple[bool, Tuple[float, float]]]:
+    def ext_ps(self, area=3, sample=3) -> Iterable[Tuple[bool, Tuple[float, float]]]:
         """求极值点"""
-        d1 = self.der()
-        d2 = d1.der()
-        x = list(d1.zeros(sample))
+        d1 = self.der().denoise(sample)
+        d2 = d1.der().denoise(sample)
+        x = list(d1.zeros(area))
         poss = d2.interp(x)
         y = self.interp(x)
         return zip(map(lambda p: p < 0, poss), zip(x, y))
