@@ -14,6 +14,7 @@ def window(seq, n=2):
 
 
 def cached_window(seq, n=2):
+    """缓存的滑动窗口"""
     return map(lambda l: tuple(l), window(seq))
 
 
@@ -24,4 +25,5 @@ def average(li):
     return sum / count
 
 def half_round(n):
+    """半整数约分"""
     return round(n + 0.5) - 0.5

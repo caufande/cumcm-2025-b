@@ -4,7 +4,7 @@ import pandas as pd
 from Points import Points
 from util import half_round
 
-n1 = 2.55
+n = 2.55
 
 
 def read():
@@ -38,7 +38,7 @@ def cp(i, zeros):
 
 
 def t(i, zeros):
-    return (cp(i, zeros) - 0.5) * 0.001 * zeros[i][1] / sqrt(n1 ** 2 - sin(deg2rad(10)) ** 2)
+    return (cp(i, zeros) - 0.5) * 0.001 * zeros[i][1] / (2 * sqrt(n ** 2 - sin(deg2rad(10)) ** 2))
 
 
 p = read()
