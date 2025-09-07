@@ -1,27 +1,35 @@
 from itertools import count
 from typing import Iterable, List, Tuple
 from numpy import deg2rad, inf, mean, sin, sqrt
+import numpy as np
 import pandas as pd
 import pandas.io.clipboard as cb
 import matplotlib.pyplot as plt
 from Points import Points
+from error import graph
 from util import get_cv, half_round, get_se
 
 n = 2.55
-file = 1
-deg = 10
-ext_from = 8
-ext_to = 28
 area = 80
 sample = 51
+files = [
+    {
+        'name': 1,
+        'deg': 10,
+    },
+    {
+        'name': 2,
+        'deg': 15,
+    }
+]
 
 
 Ext = List[Tuple[bool, Tuple[float, float]]]
 
 
-def read():
+def read(name):
     """读数据"""
-    a = pd.read_excel(f'附件/附件{file}.xlsx')
+    a = pd.read_excel(f'附件/附件{name}.xlsx')
     x_axis = a['波数 (cm-1)']
     y_axis = a['反射率 (%)']
     return Points(x_axis, y_axis)
@@ -38,22 +46,22 @@ def cp(i, ext: Ext):
     return (round if ext[i][0] else half_round)(r)
 
 
-def t(i, ext: Ext):
+def t(i, ext: Ext, deg):
     return (cp(i, ext) - 0.5) * 0.001 * ext[i][1][0] / (2 * sqrt(n ** 2 - sin(deg2rad(deg)) ** 2))
 
 
-def get_data(ext):
-    return list(map(lambda i: t(i, ext), range(1, len(ext))))
+def get_data(ext, deg):
+    return list(map(lambda i: t(i, ext, deg), range(1, len(ext))))
 
 
-def calc():
+def calc(p, deg):
     ext = list(p.ext_ps(area, sample))
     min_cv = inf
     best_data = None
     best_interval = (0, 0)
     for i in range(len(ext)):
         for j in range(i + 15, len(ext)):
-            data = get_data(ext[i:j])
+            data = get_data(ext[i:j], deg)
             cv_now = get_cv(data)
             if cv_now < min_cv:
                 min_cv = cv_now
@@ -61,19 +69,12 @@ def calc():
                 best_interval = (i, j)
     return (ext, best_data, min_cv, get_se(best_data), best_interval)
 
-p = read().map(True, lambda v: 10000000 /
-                          v).filter(lambda x, y: y <= 20 and x <= 15000).denoise(sample)
+
+def run(file):
+    p = read(file['name']).map(True, lambda v: 10000000 /
+                               v).filter(lambda x, y: y <= 20 and x <= 15000).denoise(sample)
+    return calc(p, file['deg'])
 
 
-(ext, data, cv, se, interval) = calc()
-
-exted = ext[interval[0]:interval[1]]
-a = cv
-print(a)
-cb.copy(a)
-
-p.draw()
-draw_p(map(lambda n: n[1][0],exted))
-plt.savefig('./plot.svg')
-
-
+(data1, data2) = (run(file) for file in files)
+graph(np.array(data1[1]),np.array(data2[1]))
