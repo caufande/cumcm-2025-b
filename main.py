@@ -6,6 +6,10 @@ from Points import Points
 from util import half_round
 
 n = 2.55
+deg = 15
+ext_from = 12
+ext_to = 28
+
 
 
 def read():
@@ -31,13 +35,16 @@ def cp(i, ext: Ext):
 
 
 def t(i, ext: Ext):
-    return (cp(i, ext) - 0.5) * 0.001 * ext[i][1][0] / (2 * sqrt(n ** 2 - sin(deg2rad(10)) ** 2))
+    return (cp(i, ext) - 0.5) * 0.001 * ext[i][1][0] / (2 * sqrt(n ** 2 - sin(deg2rad(deg)) ** 2))
 
 
 p = read().map(True, lambda v: 10000000 /
                v).filter(lambda x, y: y <= 20 and x <= 15000).denoise(50)
-ext = list(p.ext_ps(10))
-ext = ext[12:23]
+ext = list(p.ext_ps(30))
+ext = ext[ext_from:ext_to]
+p.draw()
+draw_p(map(lambda n: n[1][0], ext), lambda n: 'red' if n in range(ext_from, ext_to) else 'black' )
+plt.savefig('./plot.svg')
 
 for i in range(1, len(ext)):
     print(i, cp(i, ext), t(i, ext))
