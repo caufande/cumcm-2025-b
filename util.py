@@ -22,3 +22,6 @@ def average(li):
     (sum, count) = reduce(lambda pre, now: (
         pre[0] + now, pre[1] + 1), li, (0, 0))
     return sum / count
+
+def half_round(n):
+    return round(n + 0.5) - 0.5

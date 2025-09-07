@@ -2,6 +2,7 @@ from itertools import starmap
 from numpy import deg2rad, degrees, sin, sqrt
 import pandas as pd
 from Points import Points
+from util import half_round
 
 n1 = 2.55
 
@@ -30,13 +31,14 @@ def get_zeros(p: Points, p_d2: Points, plt=None):
     return zeros
 
 
-def cp(i, l):
-    l1 = l[0]
-    return ((i) * l1) / (l1 - l[i]) + 0.5
+def cp(i, zeros):
+    l1 = zeros[0][1]
+    r = ((i / 2) * l1) / (l1 - zeros[i][1]) + 0.5
+    return (round if zeros[i][0] else half_round)(r)
 
 
-def t(i, l):
-    return (cp(i, l) - 0.5) * 0.001 * l[i] / sqrt(n1 ** 2 - sin(deg2rad(10)) ** 2)
+def t(i, zeros):
+    return (cp(i, zeros) - 0.5) * 0.001 * zeros[i][1] / sqrt(n1 ** 2 - sin(deg2rad(10)) ** 2)
 
 
 p = read()
@@ -47,6 +49,6 @@ p.denoise(50)
 p.der()
 p_d2 = p.copy()
 p_d2.der()
-zeros = list(starmap(lambda _, y: y, get_zeros(p, p_d2, p_graph.draw())))
+zeros = get_zeros(p, p_d2, p_graph.draw())
 for i in range(1, 23 - 10):
     print(i, cp(i, zeros), t(i, zeros))
