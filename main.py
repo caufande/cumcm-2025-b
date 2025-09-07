@@ -1,6 +1,7 @@
-from itertools import starmap
-from numpy import deg2rad, degrees, sin, sqrt
+from typing import Iterable, List, Tuple
+from numpy import deg2rad, sin, sqrt
 import pandas as pd
+import matplotlib.pyplot as plt
 from Points import Points
 from util import half_round
 
@@ -15,36 +16,28 @@ def read():
     return Points(x_axis, y_axis)
 
 
-def get_zeros(p_d1: Points, p_d2: Points, plt=None):
-    counter = 0
-    checking = list(range(10, 23))
-    zeros = []
-    for z in p_d1.zeros(10):
-        counter += 1
-        if plt:
-            plt.plot([z, z], [0, 20], '-', color=(
-                ('blue'if counter % 2 else 'orange') if counter in checking else 'black'), linewidth=0.1)
-        if counter in checking:
-            zeros.append((counter % 2, z))
-    if plt:
-        plt.savefig('./plot.svg')
-    return zeros
+def draw_p(xs: Iterable[float], color=lambda _: 'black'):
+    for x in xs:
+        plt.plot([x, x], [0, 20], '-', color=color(x), linewidth=.1)
 
 
-def cp(i, zeros):
-    l1 = zeros[0][1]
-    r = ((i / 2) * l1) / (l1 - zeros[i][1]) + 0.5
-    return (round if zeros[i][0] else half_round)(r)
+Ext = List[Tuple[bool, Tuple[float, float]]]
 
 
-def t(i, zeros):
-    return (cp(i, zeros) - 0.5) * 0.001 * zeros[i][1] / (2 * sqrt(n ** 2 - sin(deg2rad(10)) ** 2))
+def cp(i, ext: Ext):
+    l1 = ext[0][1][0]
+    r = ((i / 2) * l1) / (l1 - ext[i][1][0]) + 0.5
+    return (round if ext[i][0] else half_round)(r)
+
+
+def t(i, ext: Ext):
+    return (cp(i, ext) - 0.5) * 0.001 * ext[i][1][0] / (2 * sqrt(n ** 2 - sin(deg2rad(10)) ** 2))
 
 
 p = read().map(True, lambda v: 10000000 /
-               v).filter(lambda x, y: y <= 20 and x <= 15000)
-p_d1 = p.denoise(50).der()
-p_d2 = p_d1.der()
-zeros = get_zeros(p_d1, p_d2, p.draw())
-for i in range(1, 23 - 10):
-    print(i, cp(i, zeros), t(i, zeros))
+               v).filter(lambda x, y: y <= 20 and x <= 15000).denoise(50)
+ext = list(p.ext_ps(10))
+ext = ext[12:23]
+
+for i in range(1, len(ext)):
+    print(i, cp(i, ext), t(i, ext))

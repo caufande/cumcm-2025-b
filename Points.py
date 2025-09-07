@@ -1,7 +1,11 @@
-from typing import Deque, Iterable, List, Tuple
-import matplotlib.pyplot as plt
 from itertools import count, starmap, tee
-from util import window, average, cached_window
+from typing import Deque, Iterable, List, Tuple
+
+import matplotlib.pyplot as plt
+from numpy import interp
+
+from scipy.interpolate import UnivariateSpline, interp1d
+from util import average, cached_window, window
 
 
 class Points:
@@ -12,12 +16,13 @@ class Points:
 
     def __init__(self, x, y=None):
         if y is not None:
-            self.x = x
-            self.y = y
+            self.x = list(x)
+            self.y = list(y)
         else:
             (x, y) = tee(x)
             self.x = list(starmap(lambda x, _: x, x))
             self.y = list(starmap(lambda _, y: y, y))
+        self.interp = interp1d(self.x, self.y, kind='quadratic', fill_value='extrapolate')
 
     def map(self, is_x, fn):
         """变换"""
@@ -67,6 +72,15 @@ class Points:
         return map(
             lambda p: (p[0][0][0] + p[0][1][0]) / 2,
             filter(lambda p: p[0][0][1] * p[0][1][1] <= 0 and not check_in(p[1]), pairs))
+
+    def ext_ps(self, sample=3) -> Iterable[Tuple[bool, Tuple[float, float]]]:
+        """求极值点"""
+        d1 = self.der()
+        d2 = d1.der()
+        x = list(d1.zeros(sample))
+        poss = d2.interp(x)
+        y = self.interp(x)
+        return zip(map(lambda p: p < 0, poss), zip(x, y))
 
     def filter(self, fn):
         """过滤"""
